@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Aculeus — Source it.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --machine:#0A0F1C; --machine-2:#111A2E; --paper:#F5F6F8; --paper-2:#ECEEF2;
+  --ink:#E8ECF5; --ink-dim:#8A93A8; --dark-ink:#0E1424; --dark-dim:#5C6577;
+  --signal:#2563FF; --signal-soft:#5C86FF;
+  --ok:#39D98A; --amber:#E7AC43; --warn:#ff6b6b;
+  --hair-d:rgba(232,236,245,.13); --hair-p:rgba(14,20,36,.14);
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --disp:"Archivo Expanded","Archivo",system-ui,sans-serif;
+  --serif:"Source Serif 4",Georgia,serif;
+  --sans:"IBM Plex Sans",system-ui,sans-serif;
+  --spine:58px;
+  /* fluid reading column: scales with viewport, caps on huge screens */
+  --col-max: min(1280px, calc(100vw - var(--spine) - 8vw));
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--machine);color:var(--ink);-webkit-font-smoothing:antialiased}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* spine */
+.spine{position:fixed;left:0;top:0;bottom:0;width:var(--spine);z-index:60;border-right:1px solid var(--hair-d);
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 0;background:rgba(10,15,28,.55);backdrop-filter:blur(6px)}
+.spine .dot{width:10px;height:10px;border-radius:50%;background:var(--signal);box-shadow:0 0 12px var(--signal);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.spine .mark{writing-mode:vertical-rl;text-orientation:mixed;font-family:var(--mono);font-weight:600;font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:var(--ink-dim)}
+.spine .track{flex:1;width:1px;background:var(--hair-d);margin:18px 0;position:relative}
+.spine .fill{position:absolute;left:-1px;top:0;width:3px;background:var(--signal);height:0%;transition:height .35s ease}
+.spine .ctr{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink);text-align:center;line-height:1.5}
+.spine .ctr .lab{display:block;color:var(--ink-dim);font-size:8.5px;letter-spacing:.16em;margin-top:4px}
+
+/* deck — fluid + centered, kills the lopsided ultrawide blank */
+.deck{height:100vh;height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory;scroll-behavior:smooth;margin-left:var(--spine)}
+.slide{min-height:100vh;min-height:100dvh;scroll-snap-align:start;position:relative;
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:clamp(24px,3.4vh,40px) clamp(22px,4vw,6vw) clamp(20px,2.8vh,28px);overflow:hidden}
+/* the inner column is what's centered — so the slide bg fills full width, content balances both sides */
+.slide-inner{width:100%;max-width:var(--col-max);margin:0 auto;display:flex;flex-direction:column;flex:1;min-height:0}
+.machine{background:var(--machine);color:var(--ink)}
+.machine.deep{background:var(--machine-2)}
+.machine::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.016) 0 1px,transparent 1px 3px);opacity:.6}
+.paper{background:var(--paper);color:var(--dark-ink)}
+
+/* header / body / footer rows inside the centered column */
+.shead{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:clamp(10px,1vw,11px);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim);z-index:2;flex:none}
+.paper .shead{color:var(--dark-dim)}
+.shead .cid{color:var(--signal);display:flex;align-items:center;gap:9px}
+.paper .shead .cid{color:var(--signal)}
+.shead .cid .car{width:8px;height:15px;background:var(--signal);display:inline-block;animation:blink 1.15s steps(1) infinite}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+.body{display:flex;flex-direction:column;justify-content:center;flex:1;min-height:0;z-index:2;padding:clamp(18px,3vh,34px) 0}
+.body.narrow{max-width:60ch}            /* text-led slides: keep a readable measure */
+.body.wide{max-width:none}              /* grid slides: use the full centered column */
+.kick{font-family:var(--mono);font-size:clamp(10px,1.05vw,11px);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:clamp(14px,1.8vh,20px);display:flex;align-items:center;gap:10px}
+.paper .kick{color:var(--dark-dim)}
+.kick .sq{width:7px;height:7px;background:var(--signal);flex:none}
+h1{font-family:var(--disp);font-weight:800;font-size:clamp(36px,7.4vw,104px);line-height:.92;letter-spacing:-.015em}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(28px,4.8vw,60px);line-height:.98;letter-spacing:-.01em}
+.machine h2,.machine h1{color:var(--ink)}
+.bright{color:var(--signal-soft)} .paper .bright{color:var(--signal)}
+.serif{font-family:var(--serif);font-style:italic;font-weight:400;line-height:1.2;letter-spacing:0}
+.say{font-size:clamp(15px,1.55vw,20px);line-height:1.5;max-width:60ch;color:var(--ink);margin-top:clamp(16px,2vh,22px)}
+.paper .say{color:#28303f}
+.say.dim{color:var(--ink-dim)}
+.wordmark{font-family:var(--mono);font-weight:600;letter-spacing:.34em;text-transform:uppercase;display:inline-flex;align-items:center;gap:14px}
+.recdot{width:11px;height:11px;border-radius:50%;background:var(--signal);box-shadow:0 0 14px var(--signal);flex:none}
+
+/* receipt bar */
+.receipt{z-index:2;border-top:1px solid var(--hair-d);padding-top:clamp(10px,1.4vh,14px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-family:var(--mono);font-size:clamp(11px,1.05vw,12px);letter-spacing:.02em;color:var(--ink-dim);line-height:1.5;flex:none}
+.paper .receipt{border-color:var(--hair-p);color:var(--dark-dim)}
+.receipt .idx{color:var(--signal)}
+.receipt .src{color:var(--ink)}
+.paper .receipt .src{color:var(--dark-ink)}
+.receipt q{color:var(--ink-dim);font-style:normal} .receipt q::before{content:"“"} .receipt q::after{content:"”"}
+.tag{font-family:var(--mono);font-size:clamp(9px,.9vw,10px);font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:3px 9px;border:1px solid currentColor;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.tag.ok{color:var(--ok)} .tag.sig{color:var(--signal-soft)} .paper .tag.sig{color:var(--signal)}
+.tag.fc{color:var(--amber)} .tag.warn{color:var(--warn)}
+.receipt .sep{opacity:.4}
+
+/* ledger */
+.ledger{margin-top:clamp(20px,2.6vh,30px);max-width:780px;display:grid;gap:0}
+.ledger .row{display:flex;align-items:baseline;gap:12px;padding:clamp(10px,1.4vh,13px) 0;border-top:1px solid var(--hair-d);font-family:var(--mono)}
+.paper .ledger .row{border-color:var(--hair-p)}
+.ledger .row .k{font-size:clamp(11px,1.1vw,12px);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);white-space:nowrap}
+.paper .ledger .row .k{color:var(--dark-dim)}
+.ledger .row .dots{flex:1;border-bottom:1px dotted var(--hair-d);transform:translateY(-3px)}
+.paper .ledger .row .dots{border-color:var(--hair-p)}
+.ledger .row .v{font-family:var(--disp);font-weight:700;font-size:clamp(18px,2.2vw,28px);color:var(--ink);white-space:nowrap}
+.paper .ledger .row .v{color:var(--dark-ink)}
+.ledger .row .v small{font-family:var(--mono);font-weight:500;font-size:11px;color:var(--ink-dim);letter-spacing:.05em;margin-left:8px}
+
+/* two-up cards (full column width) */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.5vw,16px);margin-top:clamp(22px,2.8vh,30px);width:100%}
+.cell{border:1px solid var(--hair-d);padding:clamp(18px,2vw,24px);border-radius:2px}
+.paper .cell{border-color:var(--hair-p);background:#fff}
+.cell .k{font-family:var(--mono);font-size:clamp(10px,1vw,11px);letter-spacing:.16em;text-transform:uppercase;color:var(--signal);margin-bottom:10px}
+.cell h3{font-family:var(--disp);font-weight:600;font-size:clamp(17px,1.7vw,20px);margin-bottom:7px}
+.machine .cell h3{color:var(--ink)} .paper .cell h3{color:var(--dark-ink)}
+.cell p{font-size:clamp(13px,1.2vw,14px);line-height:1.5;color:var(--ink-dim)} .paper .cell p{color:#3a4252}
+
+/* pipeline */
+.pipe{margin-top:clamp(18px,2.4vh,26px);width:100%;font-family:var(--mono);font-size:clamp(12px,1.25vw,13px);line-height:2.0;color:var(--ink-dim)}
+.pipe .lit{color:var(--ink)} .pipe .nn{color:var(--signal);margin-right:9px} .pipe .stop{color:var(--amber);font-size:11px;letter-spacing:.12em}
+
+/* rows */
+.rows{margin-top:clamp(18px,2.4vh,24px);width:100%;display:grid;gap:0}
+.rows .r{display:grid;grid-template-columns:34px minmax(0,230px) 1fr;gap:14px;align-items:baseline;padding:clamp(11px,1.5vh,14px) 0;border-top:1px solid var(--hair-d)}
+.rows .r .n{font-family:var(--mono);font-size:12px;color:var(--signal)}
+.rows .r .h{font-family:var(--disp);font-weight:600;font-size:clamp(15px,1.5vw,17px);color:var(--ink)}
+.rows .r .d{font-size:clamp(13px,1.2vw,14px);color:var(--ink-dim);line-height:1.45}
+
+/* competitive tiers */
+.tiers2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.5vw,16px);margin-top:clamp(22px,2.8vh,30px);width:100%}
+.tier2{border:1px solid var(--hair-d);padding:clamp(16px,1.9vw,22px);border-radius:2px}
+.paper .tier2{border-color:var(--hair-p);background:#fff}
+.tier2 .lab{font-family:var(--mono);font-size:clamp(10px,1vw,10.5px);letter-spacing:.16em;text-transform:uppercase;color:var(--signal);margin-bottom:6px}
+.tier2 h3{font-family:var(--disp);font-weight:700;font-size:clamp(16px,1.7vw,18px);color:var(--ink);margin-bottom:4px}
+.tier2 .sub{font-size:clamp(12px,1.2vw,13px);color:var(--ink-dim);margin-bottom:12px;line-height:1.45}
+.tier2 .sub b{color:var(--ink);font-weight:600}
+.tier2 ul{list-style:none;display:grid;gap:7px}
+.tier2 li{font-size:clamp(12px,1.2vw,13px);line-height:1.4;color:var(--ink-dim)}
+.tier2 li b{color:var(--ink);font-weight:600}
+
+/* market grid */
+.mkt{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(12px,1.5vw,14px);margin-top:clamp(22px,2.8vh,28px);width:100%}
+.mkt .m{border:1px solid var(--hair-d);padding:clamp(16px,1.9vw,20px);border-radius:2px}
+.paper .mkt .m{border-color:var(--hair-p);background:#fff}
+.mkt .m .lab{font-family:var(--mono);font-size:clamp(10px,1vw,10.5px);letter-spacing:.16em;text-transform:uppercase;color:var(--signal);margin-bottom:6px}
+.mkt .m .big{font-family:var(--disp);font-weight:700;font-size:clamp(20px,2.2vw,24px);color:var(--ink);line-height:1.1}
+.paper .mkt .m .big{color:var(--dark-ink)}
+.mkt .m .big small{font-family:var(--mono);font-weight:500;font-size:clamp(10px,.95vw,11px);color:var(--ink-dim);display:block;margin-top:5px;letter-spacing:.04em}
+.paper .mkt .m .big small{color:var(--dark-dim)}
+.mkt .m .note{font-size:clamp(11.5px,1.15vw,12.5px);color:var(--ink-dim);line-height:1.45;margin-top:10px}
+.paper .mkt .m .note{color:#3a4252}
+
+/* founder */
+.founder-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(16px,2vw,22px);margin-top:clamp(22px,2.8vh,28px);width:100%;align-items:start}
+.founder-grid .marks{display:grid;gap:12px}
+.fmark{border:1px solid var(--hair-d);padding:clamp(13px,1.6vw,16px) clamp(14px,1.7vw,18px);border-radius:2px;display:flex;gap:14px;align-items:baseline}
+.paper .fmark{border-color:var(--hair-p);background:#fff}
+.fmark .nm{font-family:var(--disp);font-weight:700;font-size:clamp(14px,1.4vw,16px);color:var(--ink);min-width:150px}
+.paper .fmark .nm{color:var(--dark-ink)}
+.fmark .ds{font-size:clamp(12px,1.2vw,13px);line-height:1.45;color:var(--ink-dim)}
+.paper .fmark .ds{color:#3a4252}
+.fmark .ds b{color:var(--ink);font-weight:600}
+.paper .fmark .ds b{color:var(--dark-ink)}
+
+/* draft-you-polish three-step */
+.polish{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.6vw,18px);margin-top:clamp(22px,3vh,32px);width:100%;max-width:1000px}
+.polish .p{border:1px solid var(--hair-p);background:#fff;padding:clamp(16px,1.9vw,22px);border-radius:2px;position:relative}
+.polish .p .rng{font-family:var(--mono);font-size:clamp(10px,1vw,11px);font-weight:600;letter-spacing:.14em;color:var(--signal);text-transform:uppercase}
+.polish .p .by{font-family:var(--mono);font-size:clamp(10px,.95vw,10.5px);color:var(--dark-dim);letter-spacing:.08em;margin-top:3px}
+.polish .p h3{font-family:var(--disp);font-weight:700;font-size:clamp(16px,1.8vw,21px);color:var(--dark-ink);margin:10px 0 7px;line-height:1.1}
+.polish .p p{font-size:clamp(12px,1.15vw,13px);line-height:1.45;color:#3a4252}
+
+/* edge flywheel (proprietary model) */
+.edge{display:grid;grid-template-columns:1fr;gap:clamp(10px,1.4vh,14px);margin-top:clamp(22px,2.8vh,30px);width:100%;max-width:980px}
+.edge .loop{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--hair-d);background:var(--machine-2)}
+.edge .loop .st{padding:clamp(14px,1.8vh,18px) clamp(13px,1.5vw,16px);border-right:1px solid var(--hair-d);position:relative}
+.edge .loop .st:last-child{border-right:none}
+.edge .loop .st .ix{font-family:var(--mono);font-size:11px;color:var(--signal);letter-spacing:.12em}
+.edge .loop .st .ti{font-family:var(--disp);font-weight:700;font-size:clamp(14px,1.5vw,17px);color:var(--ink);margin:5px 0}
+.edge .loop .st .tx{font-size:clamp(12px,1.15vw,13px);line-height:1.4;color:var(--ink-dim)}
+.edge .verdict{font-family:var(--mono);font-size:clamp(11px,1.1vw,12px);letter-spacing:.06em;color:var(--signal-soft);border-top:1px dotted var(--hair-d);padding-top:clamp(10px,1.4vh,12px);margin-top:2px}
+
+/* funds buckets */
+.funds{margin-top:clamp(18px,2.4vh,26px);width:100%;max-width:820px;display:grid;gap:0}
+.funds .row{display:flex;align-items:baseline;gap:12px;padding:clamp(9px,1.3vh,12px) 0;border-top:1px solid var(--hair-d)}
+.paper .funds .row{border-color:var(--hair-p)}
+.funds .row .k{font-family:var(--mono);font-size:clamp(11px,1.1vw,12px);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);white-space:nowrap;min-width:0;width:clamp(180px,22vw,240px)}
+.paper .funds .row .k{color:var(--dark-dim)}
+.funds .row .dots{flex:1;border-bottom:1px dotted var(--hair-d);transform:translateY(-3px)}
+.paper .funds .row .dots{border-color:var(--hair-p)}
+.funds .row .v{font-family:var(--sans);font-size:clamp(12px,1.2vw,13px);color:var(--ink)}
+.paper .funds .row .v{color:var(--dark-ink)}
+
+/* hint + boot */
+.hint{position:fixed;right:18px;bottom:16px;z-index:60;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim);mix-blend-mode:difference;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hint .key{border:1px solid var(--ink-dim);padding:2px 6px;border-radius:2px}
+.present-toggle{position:fixed;left:calc(var(--spine) + 14px);bottom:16px;z-index:61;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim);background:rgba(10,15,28,.7);border:1px solid var(--hair-d);padding:6px 10px;border-radius:2px;cursor:pointer;backdrop-filter:blur(6px)}
+.present-toggle:hover{color:var(--ink);border-color:var(--signal)}
+.boot{position:fixed;inset:0;z-index:100;background:var(--machine);display:flex;align-items:center;justify-content:center;transition:opacity .5s ease}
+.boot.gone{opacity:0;pointer-events:none}
+.boot .term{font-family:var(--mono);font-size:13px;line-height:2.0;color:var(--ink-dim);width:min(520px,82vw)}
+.boot .term .h{color:var(--ink);letter-spacing:.3em;margin-bottom:14px}
+.boot .term .ln{opacity:0}
+.boot .term .ln.in{opacity:1}
+.boot .term .ok{color:var(--ok)} .boot .term .zero{color:var(--signal-soft)} .boot .term .gate{color:var(--amber)}
+.boot .skip{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+
+/* ---------- PRESENT MODE (P) — 16:9 full-screen frames ---------- */
+body.present .slide{min-height:100vh;min-height:100dvh}
+body.present .deck{scroll-snap-type:y mandatory}
+body.present .hint, body.present .present-toggle{display:none}
+body.present .slide-inner{max-width:min(1280px, calc(100vw - 10vw))}
+
+/* ---------- ultrawide: let the reading column breathe but stay centered ---------- */
+@media (min-width:1600px){
+  :root{--col-max: min(1380px, calc(100vw - var(--spine) - 14vw))}
+  h1{font-size:clamp(40px,5.4vw,116px)}
+  h2{font-size:clamp(30px,3.4vw,68px)}
+}
+
+/* ---------- tablet/mobile ---------- */
+@media (max-width:920px){
+  .duo,.tiers2,.mkt,.founder-grid{grid-template-columns:1fr}
+}
+@media (max-width:820px){
+  :root{--spine:0px}
+  .spine{display:none}
+  .deck{margin-left:0}
+  .rows .r{grid-template-columns:1fr;gap:3px}
+  .rows .r .n{display:none}
+  .edge .loop{grid-template-columns:1fr 1fr}
+  .slide{padding:22px 22px 18px}
+  .hint{display:none}
+  .present-toggle{left:14px}
+}
+@media (max-width:520px){
+  .edge .loop{grid-template-columns:1fr}
+  .edge .loop .st{border-right:none;border-bottom:1px solid var(--hair-d)}
+}
+@media (prefers-reduced-motion:reduce){
+  html,.deck{scroll-behavior:auto}
+  .spine .dot,.shead .cid .car{animation:none}
+  .boot{display:none}
+}
+
+/* ---------- print / PDF (one slide per page, full bleed) ---------- */
+@media print{
+  @page{size:ledger landscape;margin:0}
+  html,body{background:#fff}
+  .grain,.spine,.hint,.present-toggle,.boot{display:none !important}
+  .deck{height:auto;overflow:visible;scroll-snap-type:none;margin:0}
+  /* 100vh = the full Ledger page height; slide must NEVER exceed it (overflow-hidden clips in print) */
+  .slide{height:100vh;min-height:0;page-break-after:always;break-after:page;padding:5vh 7vw;overflow:hidden}
+  .slide-inner{max-width:100%}
+  .machine{background:var(--machine) !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .machine.deep{background:var(--machine-2) !important}
+  .paper{background:var(--paper) !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* The embedded live-model slide is the densest in the deck. Compress it in print
+     so all 4 sliders + 3 stat boxes + heading + receipt fit one Ledger page. */
+  .slide[data-claim="13b"] .emb-grid{margin-top:2.4vh;gap:18px}
+  .slide[data-claim="13b"] .emb-row{padding:8px 12px}
+  .slide[data-claim="13b"] .emb-row input[type=range]{margin-top:4px}
+  .slide[data-claim="13b"] .emb-stat{padding:10px 14px}
+  .slide[data-claim="13b"] .emb-n{font-size:38px;margin:4px 0 3px}
+  .slide[data-claim="13b"] h2{font-size:34px}
+  .slide[data-claim="13b"] .body{padding:14px 0}
+  /* the defaults paragraph is the lowest-priority text; condense + tighten so it clears the receipt bar */
+  .slide[data-claim="13b"] > .slide-inner > .body > p.say{font-size:11px;line-height:1.4;margin-top:10px;max-width:none}
+}
+
+/* embedded slim model (live, in-deck) */
+.emb-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2vw,26px);margin-top:clamp(18px,2.4vh,26px);width:100%;align-items:start}
+.emb-controls{display:grid;gap:10px}
+.emb-row{border:1px solid var(--hair-p);background:#fff;padding:10px 14px;border-radius:2px}
+.emb-lab{font-size:clamp(11px,1.1vw,13px);color:#28303f;font-weight:500;display:flex;justify-content:space-between;align-items:baseline}
+.emb-val{font-family:var(--mono);font-weight:700;font-size:clamp(13px,1.3vw,15px);color:var(--signal)}
+.emb-row input[type=range]{width:100%;margin-top:6px;accent-color:var(--signal);height:4px}
+.emb-tier{font-family:var(--mono);font-size:clamp(9px,.9vw,10px);letter-spacing:.06em;color:var(--signal);margin-top:5px;font-weight:600}
+.emb-out{display:grid;gap:12px}
+.emb-stat{border:1px solid var(--hair-p);background:#fff;padding:14px 16px;border-radius:2px}
+.emb-stat.sig{border-color:var(--signal);box-shadow:0 0 0 1px var(--signal)}
+.emb-k{font-family:var(--mono);font-size:clamp(9px,.9vw,10px);letter-spacing:.12em;text-transform:uppercase;color:var(--dark-dim)}
+.emb-n{font-family:var(--disp);font-weight:800;font-size:clamp(26px,3.6vw,46px);line-height:1;color:#28303f;margin:6px 0 4px}
+.emb-stat.sig .emb-n{color:var(--signal)}
+.emb-sub{font-size:clamp(10px,.95vw,11.5px);color:var(--dark-dim)}
+@media(max-width:820px){.emb-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="boot" id="boot" role="status" aria-label="loading">
+  <div class="term" id="term">
+    <div class="h">ACULEUS // SOURCE IT</div>
+    <div class="ln" data-d="1">&gt; initializing engine <span style="opacity:.4">............</span> <span class="ok">ok</span></div>
+    <div class="ln" data-d="2">&gt; reading public record <span style="opacity:.4">.........</span> <span class="ok">ok</span></div>
+    <div class="ln" data-d="3">&gt; verifying across models <span style="opacity:.4">.......</span> <span class="ok">ok</span></div>
+    <div class="ln" data-d="4">&gt; counter-case <span style="opacity:.4">................</span> carried</div>
+    <div class="ln" data-d="5">&gt; guessed <span style="opacity:.4">.....................</span> <span class="zero">0</span></div>
+    <div class="ln" data-d="6">&gt; edge model <span style="opacity:.4">...................</span> <span class="gate">learning</span></div>
+  </div>
+  <div class="skip">press any key</div>
+</div>
+
+<div class="spine" aria-hidden="true">
+  <span class="dot"></span>
+  <span class="mark">ACULEUS</span>
+  <div class="track"><span class="fill" id="fill"></span></div>
+  <div class="ctr"><span id="ctr">00</span><span class="lab">on record</span></div>
+</div>
+
+<button class="present-toggle" id="presentToggle" title="Toggle present mode (P)">▢ Present · P</button>
+
+<div class="hint"><span class="key">↓</span> or <span class="key">space</span> to advance <span style="opacity:.5">·</span> <span class="key">P</span> present</div>
+
+<div class="deck" id="deck">
+
+  <!-- 00 COVER -->
+  <section class="slide machine" data-claim="00">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> READ / COVER</span><span>aculeus.ai</span></div>
+      <div class="body narrow">
+        <div class="wordmark" style="font-size:clamp(22px,2.6vw,30px)"><span class="recdot"></span>ACULEUS</div>
+        <h1 style="margin-top:24px">Source it,<br/><span class="bright">or don't say it.</span></h1>
+        <p class="say">This deck is built the way the product works. Every claim carries its source at the bottom of the slide. Projections are flagged as projections. Nothing is dressed up as fact.</p>
+      </div>
+      <div class="receipt"><span class="idx">●</span> <span class="src">REC</span> <span class="sep">·</span> this deck sources itself <span class="sep">·</span> <span class="tag ok">guessed 0</span></div>
+    </div>
+  </section>
+
+  <!-- 01 PROBLEM -->
+  <section class="slide machine deep" data-claim="01">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 01 / THE GAP</span><span>problem</span></div>
+      <div class="body narrow">
+        <div class="kick"><span class="sq"></span>What got scarce</div>
+        <h2>Words are free now.<br/><span class="bright">Defensible words are not.</span></h2>
+        <p class="say">Generative AI dropped the cost of producing prose toward zero. The scarce thing is no longer writing; it is writing a person can stand behind in public, with the source on the page. The market split in two: tools that <em>watch</em> the record (Meltwater, media monitors) and tools that <em>flood</em> it (raw LLMs). Neither ships a sentence you can defend with a receipt.</p>
+      </div>
+      <div class="receipt"><span class="idx">[01]</span> <span class="src">MARKET SURVEY</span> <span class="sep">·</span> <q>monitors watch; generators flood; neither ships sourced</q> <span class="tag ok">supported</span></div>
+    </div>
+  </section>
+
+  <!-- 02 WHAT -->
+  <section class="slide paper" data-claim="02">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 02 / WHAT IT IS</span><span>product</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>The product</div>
+        <h2>The Case you can defend. <span class="bright">The Dispatch in your voice.</span></h2>
+        <p class="say">Give it a person, an organization, a filing, or an issue. It reads the primary record — FEC, lobbying, FARA, federal spending, 990s, courts, SEC, the live web — and returns the cited Case: what it means, the strongest counter on the same page, the one signal to watch. An approved Case renders into a Dispatch — a draft in the operator's own voice they polish, not a generic piece they rewrite — with a receipt binding every line.</p>
+        <div class="duo">
+          <div class="cell"><div class="k">The Case</div><h3>The record, read</h3><p>What it means, the strongest counter on the same page, and the one signal to watch. Thin evidence is flagged on the page, never papered over.</p></div>
+          <div class="cell"><div class="k">The Dispatch</div><h3>A draft you polish</h3><p>An approved Case renders in the operator's own voice — the facts woven into prose, the writing signatures theirs, sources injected by code. A piece they change a few words in, not a blank page they fill. The counter-case cannot be dropped.</p></div>
+        </div>
+      </div>
+      <div class="receipt"><span class="idx">[02]</span> <span class="src">PRODUCT</span> <span class="sep">·</span> <q>Watch to Case to Call to Dispatch to Edge, every line cites its source</q> <span class="tag sig">defined</span></div>
+    </div>
+  </section>
+
+  <!-- 03 THE DRAFT YOU POLISH (NEW) -->
+  <section class="slide paper" data-claim="03">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 03 / THE DRAFT YOU POLISH</span><span>the messy middle, removed</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>Where the time actually goes</div>
+        <h2>The engine writes the first draft. <span class="bright">You make it yours.</span></h2>
+        <p class="say">The work splits three ways. Aculeus does the assembly and the first draft, in the operator's voice. The operator spends their hour where it counts — the few words only they can write, the comment they owe, the check. That is the slow middle of the work, and it is the part no retriever or generator touches.</p>
+        <div class="polish">
+          <div class="p"><div class="rng">0 → 10</div><div class="by">ASSEMBLY · THE ENGINE</div><h3>The record, read</h3><p>Connectors fire, sources captured, the cited Case assembled with the counter-case on the page. The hours of hunting and gathering, done in minutes.</p></div>
+          <div class="p"><div class="rng">10 → 90</div><div class="by">FIRST DRAFT · THE ENGINE, IN YOUR VOICE</div><h3>The draft, woven</h3><p>The facts woven into connected prose in the operator's own signatures — cadence, rhetorical moves, the way they close. Re-validated through the substance lock so it cannot break a citation. A draft to polish, not a blank page.</p></div>
+          <div class="p"><div class="rng">90 → 100</div><div class="by">POLISH · THE OPERATOR</div><h3>The last mile</h3><p>Change a few words. Add the sentence only you can write. Gather the comments the engine flagged. Verify the flagged claims. The hour that used to be the whole job is now the last ten percent.</p></div>
+        </div>
+      </div>
+      <div class="receipt"><span class="idx">[03]</span> <span class="src">PRODUCT</span> <span class="sep">·</span> <q>a draft in the operator's voice, woven from a cited Case</q> <span class="tag fc">built · flag-gated</span></div>
+    </div>
+  </section>
+
+  <!-- 03 HOW -->
+  <section class="slide machine" data-claim="04">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 04 / THE WORK</span><span>pipeline</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>What is behind a claim</div>
+        <h2>A claim is cheap. The work is everything behind it.</h2>
+        <div class="pipe">
+          <span class="nn">01</span>Intake <span class="sep">·</span> <span class="nn">02</span>Context <span class="sep">·</span> <span class="nn">03</span>Official sources <span class="sep">·</span> <span class="nn">04</span>Source search <span class="sep">·</span> <span class="nn">05</span>Capture &amp; <span class="nn">06</span>Gap analysis &nbsp; <span class="stop">← MOST TOOLS STOP AT CAPTURE</span><br/>
+          <span class="nn lit">07</span><span class="lit">Second pass</span> <span class="sep">·</span> <span class="nn lit">08</span><span class="lit">Reasoning</span> <span class="sep">·</span> <span class="nn lit">09</span><span class="lit">Entity extraction</span> <span class="sep">·</span> <span class="nn lit">10</span><span class="lit">Receipts</span> <span class="sep">·</span> <span class="nn lit">11</span><span class="lit">Figure verification</span> <span class="sep">·</span> <span class="nn lit">12</span><span class="lit">Cite-or-cut</span> <span class="sep">·</span> <span class="nn lit">13</span><span class="lit">Review gate</span> <span class="sep">·</span> <span class="nn lit">14</span><span class="lit">Deposit</span>
+        </div>
+        <p class="say">Most tools stop at retrieval. Aculeus reads what the record means, argues the strongest case against its own read, grades every figure against captured primary text, and a cross-model verifier cuts anything that drifts from the source. That is the work behind a defensible claim.</p>
+      </div>
+      <div class="receipt"><span class="idx">[04]</span> <span class="src">PIPELINE</span> <span class="sep">·</span> <q>~14 stages, counter-case carried, cite-or-cut, 0 guessed</q> <span class="tag ok">supported</span></div>
+    </div>
+  </section>
+
+  <!-- 04 MOAT -->
+  <section class="slide machine deep" data-claim="05">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 05 / THE FRANCHISE</span><span>moat</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>Depth over breadth</div>
+        <h2>The model is swappable. <span class="bright">The harness is the franchise.</span></h2>
+        <p class="say" style="margin-top:16px">Frontier models compete on breadth, one model across more topics forever. Aculeus competes on depth on a topic by wrapping models in a durable harness. The provider is a component. An A/B already retired the assumption that paying for a bigger processor bought anything: depth came from running more investigative passes, not from the processor. Three things the model is not are the product:</p>
+        <div class="rows">
+          <div class="r"><span class="n">01</span><span class="h">The harness</span><span class="d">A durable, ~14-stage research and verification pipeline. The pipeline is the product, not the prompt behind one stage of it.</span></div>
+          <div class="r"><span class="n">02</span><span class="h">The schema</span><span class="d">One versioned contract every stage reads and writes. That composability, not any single prompt, is the repeatable, defensible asset. It is what lets the engine port to a new vertical as a config, not a rewrite.</span></div>
+          <div class="r"><span class="n">03</span><span class="h">The provenance</span><span class="d">Content-hashed snapshots, verbatim receipts, the graded verdict ladder, cite-or-cut. Trust earned over a track record of receipts that travel with the conclusion through research and publishing.</span></div>
+        </div>
+      </div>
+      <div class="receipt"><span class="idx">[05]</span> <span class="src">ARCHITECTURE</span> <span class="sep">·</span> <q>harness + schema + provenance; depth = investigative passes, not model spend</q> <span class="tag ok">supported</span></div>
+    </div>
+  </section>
+
+  <!-- 05 THE EDGE (NEW — proprietary model, the reason for the raise) -->
+  <section class="slide machine deep" data-claim="06">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 06 / THE EDGE</span><span>the flywheel</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>The proprietary layer · the reason for the raise</div>
+        <h2>Every Case makes the next one <span class="bright">read deeper and write more like you.</span></h2>
+        <p class="say" style="margin-top:16px">The Edge is Aculeus's proprietary model layer, and it compounds on two axes. It learns <em>ingestion</em> — how to read the record: which connectors to fire, in what order, how to weight a source, when to run a second pass. And it learns <em>voice</em> — how the operator writes: their cadence and rhetorical signatures, pulled only from their own clean prose. Two compounding, content-free, sealed assets — a deeper moat than recall alone.</p>
+        <div class="edge">
+          <div class="loop">
+            <div class="st"><div class="ix">01</div><div class="ti">A Case runs · a Call is made</div><div class="tx">Connectors fire, sources captured, the operator keeps, cuts, reweights. A human judgment, Sealed to the workspace.</div></div>
+            <div class="st"><div class="ix">02</div><div class="ti">The Edge learns ingestion</div><div class="tx">Better source weights, sharper connector order, smarter second-pass triggers — the read on the record retraced.</div></div>
+            <div class="st"><div class="ix">03</div><div class="ti">The Edge learns voice</div><div class="tx">The operator's writing signatures refined from their own prose — never the investigated documents — so the next draft lands closer to theirs.</div></div>
+            <div class="st"><div class="ix">04</div><div class="ti">The next Case reads deeper, writes closer</div><div class="tx">More record fetched, fewer gaps, higher recall — and a draft the operator polishes, not rebuilds, for every partner.</div></div>
+          </div>
+          <div class="verdict">TWO LOOPS, BOTH CONTENT-FREE AND SEALED. ONE PARTNER'S EVIDENCE NEVER TRAINS ANOTHER'S READ; ONE PARTNER'S VOICE NEVER TOUCHES THE INVESTIGATED RECORD. THE HONESTY FLOOR HOLDS.</div>
+        </div>
+      </div>
+      <div class="receipt"><span class="idx">[06]</span> <span class="src">PRODUCT ROADMAP</span> <span class="sep">·</span> <q>proprietary model; learns ingestion + voice from sealed Calls; improves recall and draft fidelity across the base</q> <span class="tag fc">in build · funded by the raise</span></div>
+    </div>
+  </section>
+
+  <!-- 06 COMPETITION -->
+  <section class="slide machine" data-claim="07">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 07 / THE FIELD</span><span>competition</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>Two layers, one thing missing</div>
+        <h2>Everyone else stops short of <span class="bright">the published line, in your voice.</span></h2>
+        <div class="tiers2">
+          <div class="tier2">
+            <div class="lab">The wire layer · what we supplant</div>
+            <h3>AP · Reuters</h3>
+            <div class="sub">The cited-evidence production layer that newsrooms and desks license, built on thousands of journalists and a century of cost structure. Aculeus is that production layer when <b>production cost has gone to zero</b> and the receipt rides every line.</div>
+            <ul>
+              <li><b>They:</b> a cooperative of several thousand journalists producing wire copy. Thomson Reuters clears ~$1.6B in a single quarter.</li>
+              <li><b>We:</b> the engine produces the cited case, under any masthead, without the newsroom headcount.</li>
+            </ul>
+          </div>
+          <div class="tier2">
+            <div class="lab">The tool layer · what we outflank</div>
+            <h3>AlphaSense · Hebbia · GenAI · monitors · shops</h3>
+            <div class="sub">The retrieval and monitoring tools a desk buys today. Each does part of the job; none carries a verified receipt through to a published, audience-tuned piece in the operator's own voice, and none compounds a read on the record.</div>
+            <ul>
+              <li><b>AlphaSense / Hebbia</b> ($600M+ ARR / ~$13M ARR): search over documents. The receipt doesn't travel to the published line.</li>
+              <li><b>Raw GenAI</b> (ChatGPT, Gemini, Claude): cheap and fast, and they guess. This is the gap the wedge sits in.</li>
+              <li><b>Media monitors</b> (Meltwater, Cision): they watch the record; they don't write something you can defend.</li>
+              <li><b>Human oppo / research shops:</b> the four-week engagement Aculeus compresses to minutes.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="receipt"><span class="idx">[07]</span> <span class="src">COMPETITIVE SET</span> <span class="sep">·</span> <q>they retrieve or watch; only Aculeus carries the receipt to the published line, in the operator's voice, as a draft they polish</q> <span class="tag ok">supported</span></div>
+    </div>
+  </section>
+
+  <!-- 07 MARKET -->
+  <section class="slide paper" data-claim="08">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 08 / THE MARKET</span><span>where the money is</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>Four verticals, one engine</div>
+        <h2>Four markets that already pay <span class="bright">for defensible evidence.</span></h2>
+        <div class="mkt">
+          <div class="m"><div class="lab">Finance · diligence</div><div class="big">$8.5B → $16.7B<small>GLOBAL DUE-DILIGENCE MARKET, 2024 → 2034</small></div><div class="note">AlphaSense at <b>$600M+ ARR / $7.5B valuation</b>; Hebbia ~$13M ARR. The money is here, and the buyers already pay for research that has to be right.</div></div>
+          <div class="m"><div class="lab">Government · internal audit</div><div class="big">$3.9B<small>AGGREGATE US OIG BUDGET, FY24</small></div><div class="note">IGs identified <b>$71B+ in potential savings</b>; GAO tracks <b>$186B in improper payments</b>. DOL OIG returns ~$75 per $1 spent. The buyer wants cited findings it can act on.</div></div>
+          <div class="m"><div class="lab">Media</div><div class="big">Capacity ↓, demand ↑<small>NEWSROOMS SHRINK, ACCOUNTABILITY RISES</small></div><div class="note">BLS projects newsroom employment down 4% through 2034; 3,400+ jobs cut in 2025. Research desks are being cut exactly as the need for cited, defensible reporting rises.</div></div>
+          <div class="m"><div class="lab">Oversight · accountability</div><div class="big">The growth pocket<small>NONPROFIT NEWS IN A DECLINING FIELD</small></div><div class="note">ProPublica, the American Journalism Project, and Democracy Fund anchor a philanthropy-funded accountability sector that is the rare growth area in journalism.</div></div>
+        </div>
+      </div>
+      <div class="receipt"><span class="idx">[08]</span> <span class="src">PUBLIC SOURCES</span> <span class="sep">·</span> market.us · CIGIE/MeriTalk · GAO · BLS · Inside Philanthropy <span class="tag ok">sourced</span> <span class="sep">·</span> figures are market scale, not Aculeus share <span class="tag fc">context</span></div>
+    </div>
+  </section>
+
+  <!-- 08 WHERE WE START -->
+  <section class="slide machine deep" data-claim="09">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 09 / WHERE WE START</span><span>the market that died</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>The wedge · local and regional news</div>
+        <h2>We start where the newsroom <span class="bright">already died.</span></h2>
+        <div class="mkt">
+          <div class="m"><div class="lab">The dead market</div><div class="big">213 counties<small>HAVE NO LOCAL NEWS AT ALL</small></div><div class="note">40% of US local papers have closed since 2005; 50M Americans have limited or no access to local news. Papers are closing at ~2.5/week.</div></div>
+          <div class="m"><div class="lab">The latent demand</div><div class="big">85%<small>SAY LOCAL NEWS MATTERS TO THEIR COMMUNITY</small></div><div class="note">70% trust local news — higher than national media (56%). The demand never left; the supply did. This is a supply problem Aculeus solves.</div></div>
+        </div>
+        <p class="say" style="margin-top:18px">Every dead market died for the same reason: the math. A newsroom needed thousands of paying readers to cover five salaries, and most towns couldn't get there. Aculeus drops that number to where one reporter can serve a town. We don't compete for share in a live market — we reopen markets that closed for lack of math.</p>
+      </div>
+      <div class="receipt"><span class="idx">[09]</span> <span class="src">MEDILL 2025 · PEW 2024 · KNIGHT/GALLUP</span> <span class="sep">·</span> <q>demand high (85%), supply died (40% gone) — a supply problem, not a demand one</q> <span class="tag ok">sourced</span></div>
+    </div>
+  </section>
+
+  <!-- 09 THE REVENUE UPSIDE -->
+  <section class="slide machine" data-claim="10">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 10 / THE REVENUE UPSIDE</span><span>more stories broken, more revenue</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>This isn't only a cost play</div>
+        <h2>The thing that drives <span class="bright">subscriptions</span><br/>is breaking stories.</h2>
+        <p class="say">Cutting costs makes a newsroom viable. But the documented #1 driver of subscription conversion and retention is <strong>exclusive, breaking content</strong> — the moment a reader decides a story is worth paying for (API, Adweek, News/Media Alliance). A newsroom that breaks more stories grows revenue; one that breaks fewer dies. Aculeus doesn't just lower the floor — it raises the ceiling, by giving a one-person shop the breaking-story output of a team of ten.</p>
+        <div class="duo">
+          <div class="cell"><div class="k">The revenue lever</div><h3>Stories broken → subscribers</h3><p>Each exclusive is a conversion trigger. Ten times the cited output means ten times the moments that turn a free reader into a paying one. Revenue grows with output, not headcount.</p></div>
+          <div class="cell"><div class="k">Why it compounds</div><h3>Speed wins the moment</h3><p>The news that converts is the news that breaks first. At 3h idea-to-publish, a local shop beats the regional paper and the national wire to the story — and the byline, the citation, and the subscriber stay local.</p></div>
+        </div>
+      </div>
+      <div class="receipt"><span class="idx">[10]</span> <span class="src">API PATHS TO SUBSCRIPTION · ADWEEK · NEWS/MEDIA ALLIANCE</span> <span class="sep">·</span> <q>exclusive content is the strongest predictor of subscription conversion</q> <span class="tag ok">sourced</span></div>
+    </div>
+  </section>
+
+  <!-- 10 FOUNDER PROOF -->
+  <section class="slide machine deep" data-claim="11">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 11 / THE BUILDER</span><span>proof</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>The track record behind this</div>
+        <h2>This is not the first time <span class="bright">I built this layer.</span></h2>
+        <p class="say" style="margin-top:16px">Aculeus packages a methodology already proven at scale in public accountability and political media.</p>
+        <div class="founder-grid">
+          <div class="marks">
+            <div class="fmark"><div class="nm">CalDoge.ai</div><div class="ds">Founded the platform uncovering fraud, waste, and abuse in California state spending — built to make the state "Califordable."</div></div>
+            <div class="fmark"><div class="nm">Steve Hilton · Cal DOGE</div><div class="ds">Built the platform behind Steve Hilton's Cal DOGE launch for the California governor's race, cited by the NY Post and carried on national coverage.</div></div>
+            <div class="fmark"><div class="nm">DogeAI</div><div class="ds">Co-built DogeAI with partners, reaching <b>~6 million impressions per week</b> and earning amplification at the highest level of US politics.</div></div>
+          </div>
+          <div class="cell" style="align-self:start">
+            <div class="k">Why it matters</div>
+            <h3>The same engine, a bigger field</h3>
+            <p>The cited-evidence methodology behind CalDoge and DogeAI — read the public record, source every claim, ship it at scale — is exactly what Aculeus productizes for any desk that has to be right in public. The founder has already run it at millions of weekly impressions.</p>
+          </div>
+        </div>
+      </div>
+      <div class="receipt"><span class="idx">[11]</span> <span class="src">FOUNDER RECORD</span> <span class="sep">·</span> CalDoge.ai · Steve Hilton for Gov · DogeAI <span class="tag ok">founder proof</span> <span class="sep">·</span> reach figure self-reported <span class="tag fc">self-reported</span></div>
+    </div>
+  </section>
+
+  <!-- 09 ECONOMICS (REWOORD — no provider naming, no legal slop) -->
+  <section class="slide machine" data-claim="12">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 12 / THE ECONOMICS</span><span>unit economics</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>The readout</div>
+        <h2>A dollar in. <span class="bright">Most of it out.</span></h2>
+        <div class="ledger">
+          <div class="row"><span class="k">Compute / Case</span><span class="dots"></span><span class="v">~$1</span></div>
+          <div class="row"><span class="k">Gross margin (self-review)</span><span class="dots"></span><span class="v">~90<small>%</small></span></div>
+          <div class="row"><span class="k">Human review / piece</span><span class="dots"></span><span class="v">1<small>HR · THE MOAT</small></span></div>
+        </div>
+        <p class="say dim" style="margin-top:22px">The review hour is the line between this and fast slop, and it sets the unit: a seat is one operator's review capacity. Because the draft lands in the operator's voice, the hour does polish, not rewrite — so a seat clears more pieces at the same margin. As the Edge learns ingestion and voice, recall rises and the draft lands closer, without adding compute.</p>
+      </div>
+      <div class="receipt"><span class="idx">[12]</span> <span class="src">UNIT ECONOMICS</span> <span class="sep">·</span> <q>~$1/Case, ~90% margin</q> <span class="tag fc">internal target</span></div>
+    </div>
+  </section>
+
+  <!-- 11 BREAK-EVEN (NEW) -->
+  <section class="slide machine deep" data-claim="13">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 13 / THE BREAK-EVEN</span><span>proof of the economics</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>The ROI metric, made concrete</div>
+        <h2>30 hours of human time <span class="bright">becomes two.</span></h2>
+        <div class="duo">
+          <div class="cell"><div class="k">Cost per cited story</div><h3>$1,337 → $113</h3><p>The unit a newsroom actually sells is a defensible story. Traditionally a reporter spends ~30 hours on one. On Aculeus the engine does an hour of research; the reporter spends two hours polishing. One reporter ships what ten used to.</p></div>
+          <div class="cell"><div class="k">What it unlocks</div><h3>Markets that couldn't clear the math</h3><p>A 5-reporter shop needed 3,084 paying subscribers to break even. One reporter on Aculeus (Starter, $1,750/mo) needs 1,090 — 65% fewer readers, reachable from ~55K monthly uniques. That's the difference between a market that works and one that died.</p></div>
+        </div>
+        <p class="say dim" style="margin-top:18px">Full model, every assumption editable and sourced, in the standalone unit-economics deck.</p>
+      </div>
+      <div class="receipt"><span class="idx">[13]</span> <span class="src">MODEL · BLS + MEASURED THROUGHPUT</span> <span class="sep">·</span> <q>1h Aculeus research + 2h human = 3h total; 30h→2h human time</q> <span class="tag ok">measured</span></div>
+    </div>
+  </section>
+
+  <!-- THE MODEL (LIVE, EMBEDDED) -->
+  <section class="slide paper" data-claim="13b">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> LIVE / THE MODEL</span><span>drag the numbers · built for a local newsroom</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>Run the math yourself</div>
+        <h2 style="font-size:clamp(24px,3.6vw,44px)">How many paying readers does <span class="bright">your town</span> need?</h2>
+        <div class="emb-grid">
+          <div class="emb-controls">
+            <div class="emb-row">
+              <div class="emb-lab">Reporters you'd hire without Aculeus<span class="emb-val" id="e_rno_v">5</span></div>
+              <input type="range" id="e_rno" min="1" max="10" value="5" step="1"/>
+            </div>
+            <div class="emb-row">
+              <div class="emb-lab">Reporters with Aculeus<span class="emb-val" id="e_rac_v">1</span></div>
+              <input type="range" id="e_rac" min="1" max="15" value="1" step="1"/>
+              <div class="emb-tier" id="e_tier">Starter · $1,750/mo (1–4 seats)</div>
+            </div>
+            <div class="emb-row">
+              <div class="emb-lab">Subscription price / month<span class="emb-val" id="e_arpu_v">$12</span></div>
+              <input type="range" id="e_arpu" min="6" max="25" value="12" step="1"/>
+            </div>
+            <div class="emb-row">
+              <div class="emb-lab">Human hours per story (Aculeus)<span class="emb-val" id="e_hrs_v">2h</span></div>
+              <input type="range" id="e_hrs" min="1" max="8" value="2" step="1"/>
+            </div>
+          </div>
+          <div class="emb-out">
+            <div class="emb-stat"><div class="emb-k">Paying readers to survive</div><div class="emb-n" id="e_be">—</div><div class="emb-sub">vs <span id="e_beno">—</span> without Aculeus</div></div>
+            <div class="emb-stat sig"><div class="emb-k">Monthly readers you need</div><div class="emb-n" id="e_aud">—</div><div class="emb-sub">a town, a beat, or a niche</div></div>
+            <div class="emb-stat"><div class="emb-k">Cost per cited story</div><div class="emb-n" id="e_cps">—</div><div class="emb-sub">was $1,337 the old way</div></div>
+          </div>
+        </div>
+        <p class="say" style="font-size:clamp(12px,1.2vw,14px);margin-top:14px;max-width:none">Built for the market that died. Defaults: $78K reporter (BLS), $60K overhead, Aculeus tiered (Starter $1,750/mo for 1–4 seats · Pro $5,000 for 5–11 · Enterprise $10,000 for 12+), 30h traditional vs your hours per story, 2% paywall conversion (AMIC). Full model with every assumption in the standalone deck.</p>
+      </div>
+      <div class="receipt"><span class="idx">●</span> <span class="src">LIVE MODEL</span> <span class="sep">·</span> drag any slider <span class="sep">·</span> <span class="tag fc">illustrative</span></div>
+    </div>
+  </section>
+
+  <!-- 12 PRICING -->
+  <section class="slide paper" data-claim="14">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 14 / PRICING</span><span>model</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>Per seat, not metered</div>
+        <h2>The seat is the unit. <span class="bright">Cases are uncapped.</span></h2>
+        <div class="tiers2">
+          <div class="tier2" style="border-color:var(--hair-p);background:#fff">
+            <div class="lab">Starter · $1,750/mo · 1–4 seats</div>
+            <div class="sub" style="color:#28303f">Solo analysts and lean newsrooms. Case + Dispatch, all audience profiles, the workbench.</div>
+          </div>
+          <div class="tier2" style="border-color:var(--signal);box-shadow:0 0 0 1px var(--signal);background:#fff">
+            <div class="lab" style="color:var(--signal)">Pro · $5,000/mo · 5–11 seats</div>
+            <div class="sub" style="color:#28303f">Research and intelligence desks. API access, custom playbooks, source-ledger export, priority turnaround.</div>
+          </div>
+          <div class="tier2" style="border-color:var(--hair-p);background:#fff;grid-column:1 / span 2">
+            <div class="lab">Enterprise · $10,000/mo · 12+ seats</div>
+            <div class="sub" style="color:#28303f">Multi-operator newsrooms. White-label / API-first, source-ledger SLA, dedicated support. Add-on: managed review at $75–$150 per reviewed piece (off by default).</div>
+          </div>
+        </div>
+      </div>
+      <div class="receipt"><span class="idx">[14]</span> <span class="src">PRICING</span> <span class="sep">·</span> <q>review capacity is the unit</q> <span class="tag sig">model</span></div>
+    </div>
+  </section>
+
+  <!-- 13 THE RAISE (Edge is the reason for the raise) -->
+  <section class="slide machine deep" data-claim="15">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 15 / THE RAISE</span><span>ask</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>Fuel for the Edge</div>
+        <h2>Contact for details. <span class="bright">SAFE with a cap.</span></h2>
+        <div class="funds">
+          <div class="row"><span class="k">The Edge model</span><span class="dots"></span><span class="v">the proprietary ingestion layer that compounds with every Case — the asset no retriever copies</span></div>
+          <div class="row"><span class="k">Founding engineer</span><span class="dots"></span><span class="v">own the harness, the schema, and the Edge's training loop</span></div>
+          <div class="row"><span class="k">Trust &amp; residency</span><span class="dots"></span><span class="v">US-only routing, the data-processing agreements government and political buyers require</span></div>
+          <div class="row"><span class="k">Data + connectors</span><span class="dots"></span><span class="v">deepen the source families beyond the shipped official connectors</span></div>
+          <div class="row"><span class="k">Runway buffer</span><span class="dots"></span><span class="v">through the first paying retainers and product revenue</span></div>
+        </div>
+        <p class="say dim" style="margin-top:20px">The raise funds the compounding asset and the trust the wedge demands. The figure is available on request.</p>
+      </div>
+      <div class="receipt"><span class="idx">[15]</span> <span class="src">TERMS</span> <span class="sep">·</span> contact for details <span class="sep">·</span> <q>SAFE w/ cap · illustrative · not an offer of securities</q> <span class="tag fc">forecast</span></div>
+    </div>
+  </section>
+
+  <!-- 14 CLOSE -->
+  <section class="slide paper" data-claim="16">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLOSE</span><span>aculeus.ai</span></div>
+      <div class="body narrow">
+        <div class="kick"><span class="sq"></span>The ask</div>
+        <h1 class="serif bright">Source it,<br/>or don't say it.</h1>
+        <p class="say">Join the round, or come run real work on the engine as a partner.</p>
+        <div class="wordmark" style="font-size:clamp(20px,2.4vw,28px);margin-top:28px;color:var(--dark-ink)"><span class="recdot"></span>ACULEUS</div>
+      </div>
+      <div class="receipt"><span class="idx">▣</span> <span class="src">RECORD</span> <span class="sep">·</span> claims on record: 11 <span class="sep">·</span> counter-cases carried: yes <span class="sep">·</span> edge: in build <span class="sep">·</span> <span class="tag ok">guessed 0</span></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  var boot=document.getElementById('boot');
+  var lines=document.querySelectorAll('#term .ln');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function killBoot(){ if(boot){boot.classList.add('gone'); setTimeout(function(){boot&&boot.remove();},600);} }
+  if(reduce){ killBoot(); }
+  else{
+    lines.forEach(function(l,i){ setTimeout(function(){l.classList.add('in');}, 240*(i+1)); });
+    setTimeout(killBoot, 240*lines.length + 700);
+  }
+  ['keydown','click','wheel','touchstart'].forEach(function(ev){
+    window.addEventListener(ev, function once(){ killBoot(); }, {once:true, passive:true});
+  });
+
+  var deck=document.getElementById('deck');
+  var slides=Array.prototype.slice.call(deck.querySelectorAll('.slide'));
+  var ctr=document.getElementById('ctr'), fill=document.getElementById('fill');
+  var cur=0;
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        cur=slides.indexOf(e.target);
+        var claim=e.target.getAttribute('data-claim');
+        if(ctr) ctr.textContent=claim;
+        if(fill) fill.style.height=((cur)/(slides.length-1)*100)+'%';
+      }
+    });
+  },{threshold:.55});
+  slides.forEach(function(s){io.observe(s);});
+
+  function isTyping(){var a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable);}
+  document.addEventListener('keydown',function(e){
+    if(e.key==='p'||e.key==='P'){
+      if(!isTyping()){ e.preventDefault(); document.body.classList.toggle('present'); }
+      return;
+    }
+    if(boot && !boot.classList.contains('gone')) return;
+    if(['ArrowDown','PageDown',' '].indexOf(e.key)>-1){e.preventDefault(); if(cur<slides.length-1) slides[cur+1].scrollIntoView();}
+    if(['ArrowUp','PageUp'].indexOf(e.key)>-1){e.preventDefault(); if(cur>0) slides[cur-1].scrollIntoView();}
+  });
+
+  var pt=document.getElementById('presentToggle');
+  if(pt) pt.addEventListener('click',function(){document.body.classList.toggle('present');});
+})();
+
+/* ----- embedded slim model (live, in-deck) ----- */
+(function(){
+  function E(id){return document.getElementById(id);}
+  function fmt(n){return '$'+Math.round(n).toLocaleString();}
+  function sub(n){return Math.round(n).toLocaleString();}
+  function emb(){
+    var rno=parseFloat(E('e_rno').value), rac=parseFloat(E('e_rac').value);
+    var arpu=parseFloat(E('e_arpu').value), hrs=parseFloat(E('e_hrs').value);
+    var salary=78000, overhead=60000, conv=0.02, cpm=4, pv=40, weeks=50, pwHrs=35;
+    // tiered Aculeus pricing by seat count
+    var tierMo, tierName, tierRange;
+    if(rac<=4){tierMo=1750;tierName='Starter';tierRange='1–4 seats';}
+    else if(rac<=11){tierMo=5000;tierName='Pro';tierRange='5–11 seats';}
+    else{tierMo=10000;tierName='Enterprise';tierRange='12+ seats';}
+    var aculeusAnnual=tierMo*12;
+    var totNo=rno*salary+overhead;
+    var totAc=rac*salary+overhead+aculeusAnnual;
+    var revPerSub=arpu*12+(pv*12/1000)*cpm;
+    var beNo=totNo/revPerSub, beAc=totAc/revPerSub, aud=beAc/conv;
+    var storiesAc=rac*(pwHrs*weeks)/hrs;
+    var cpsAc=totAc/storiesAc;
+    E('e_rno_v').textContent=rno;
+    E('e_rac_v').textContent=rac;
+    E('e_arpu_v').textContent='$'+arpu;
+    E('e_hrs_v').textContent=hrs+'h';
+    E('e_tier').textContent=tierName+' · '+fmt(tierMo).replace('/mo','')+'/mo ('+tierRange+')';
+    E('e_be').textContent=sub(beAc);
+    E('e_beno').textContent=sub(beNo);
+    E('e_aud').textContent=sub(aud);
+    E('e_cps').textContent=fmt(cpsAc);
+  }
+  ['e_rno','e_rac','e_arpu','e_hrs'].forEach(function(id){var el=E(id);if(el)el.addEventListener('input',emb);});
+  if(E('e_rno')) emb();
+})();
+</script>
+</body>
+</html>

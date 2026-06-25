@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Aculeus — Source it or don't say it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --machine:#0A0F1C; --machine-2:#111A2E; --paper:#F5F6F8;
+    --ink:#E8ECF5; --ink-dim:#8A93A8; --dark-ink:#0E1424; --dark-dim:#5C6577;
+    --signal:#2563FF; --signal-soft:#5C86FF; --ok:#39D98A; --amber:#E7AC43;
+    --hair:rgba(232,236,245,.13);
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --disp:"Archivo Expanded","Archivo",system-ui,sans-serif;
+    --serif:"Source Serif 4",Georgia,serif;
+    --sans:"IBM Plex Sans",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--machine);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+  .wrap{max-width:min(720px,calc(100vw - 8vw));margin:0 auto;padding:clamp(40px,8vh,90px) 0 60px}
+  .mast{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+  .mark{width:26px;height:26px;border:2px solid var(--ink);transform:rotate(45deg);position:relative}
+  .mark::after{content:"";position:absolute;inset:4px;background:var(--signal)}
+  .wordmark{font-family:var(--mono);font-weight:600;letter-spacing:.32em;font-size:16px;text-transform:uppercase}
+  .recdot{width:10px;height:10px;border-radius:50%;background:var(--signal);box-shadow:0 0 14px var(--signal);display:inline-block;margin-right:8px;vertical-align:middle}
+  .sub{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--ink-dim);text-transform:uppercase;margin-top:4px}
+  h1{font-family:var(--disp);font-weight:800;font-size:clamp(34px,6vw,58px);line-height:.96;letter-spacing:-.015em;margin:clamp(36px,6vh,60px) 0 14px}
+  h1 .bright{color:var(--signal-soft)}
+  .lead{font-family:var(--serif);font-style:italic;font-size:clamp(17px,2vw,21px);line-height:1.4;color:var(--ink);max-width:54ch}
+  .kick{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--signal-soft);margin:48px 0 18px;display:flex;align-items:center;gap:10px}
+  .kick .sq{width:7px;height:7px;background:var(--signal);display:inline-block}
+  ul.cards{list-style:none;display:grid;gap:14px}
+  li.card{border:1px solid var(--hair);background:var(--machine-2);padding:clamp(18px,2.4vw,26px);border-radius:3px;display:block;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+  li.card:hover{border-color:var(--signal);transform:translateY(-2px)}
+  .card .lab{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--signal-soft)}
+  .card h2{font-family:var(--disp);font-weight:700;font-size:clamp(18px,2.2vw,23px);color:var(--ink);margin:8px 0 6px;letter-spacing:-.005em}
+  .card p{font-size:clamp(13px,1.4vw,14.5px);line-height:1.5;color:var(--ink-dim)}
+  .card .meta{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);margin-top:14px;display:flex;gap:14px;flex-wrap:wrap}
+  .card .meta .tag{padding:2px 8px;border:1px solid currentColor;border-radius:2px}
+  .card .meta .tag.live{color:var(--ok)}
+  .card .meta .tag.deck{color:var(--amber)}
+  .arrow{float:right;font-family:var(--mono);color:var(--signal-soft);font-size:18px;margin-top:4px}
+  .foot{margin-top:clamp(40px,6vh,64px);padding-top:18px;border-top:1px solid var(--hair);font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .foot a{color:var(--signal-soft);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mast">
+    <div class="mark" aria-hidden="true"></div>
+    <div>
+      <div class="wordmark"><span class="recdot"></span>ACULEUS</div>
+      <div class="sub">aculeus.ai · source it, or don't say it</div>
+    </div>
+  </div>
+
+  <h1>Every claim carries<br/>its <span class="bright">source.</span></h1>
+  <p class="lead">The cited-evidence engine for desks that have to be right in public. Below: the investor deck, the unit-economics story, and the live break-even model you can drive yourself.</p>
+
+  <div class="kick"><span class="sq"></span>Read the deck</div>
+  <ul class="cards">
+    <li>
+      <a class="card" href="aculeus-deck-v5.html">
+        <span class="arrow">↗</span>
+        <div class="lab">Investor deck · 18 slides</div>
+        <h2>Source it, or don't say it.</h2>
+        <p>The product, the franchise, the Edge, the market, the founder record, the raise. Every claim sourced at the bottom of the slide; nothing dressed up as fact.</p>
+        <div class="meta"><span class="tag deck">deck</span><span>scroll-snap · press P to present</span></div>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="aculeus-unit-economics-deck.html">
+        <span class="arrow">↗</span>
+        <div class="lab">Unit economics · 12 slides</div>
+        <h2>The math that lets a newsroom exist.</h2>
+        <p>Why local news only survives as a nonprofit, where the money actually is, and how many paying subscribers a one-person shop needs in the black on Aculeus.</p>
+        <div class="meta"><span class="tag deck">deck</span><span>cost/story $1,337 → $113</span></div>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="aculeus-breakeven-model.html">
+        <span class="arrow">↗</span>
+        <div class="lab">Live model · drag any number</div>
+        <h2>How many readers does your town need?</h2>
+        <p>The break-even math, fully editable. Drag reporters, salary, price, conversion — watch the cost per cited story and the audience you need move in real time.</p>
+        <div class="meta"><span class="tag live">interactive</span><span>defaults: Starter · $1,750/mo</span></div>
+      </a>
+    </li>
+  </ul>
+
+  <div class="foot">
+    <span>ACULEUS · DATA IN. INTELLIGENCE OUT.</span>
+    <span>built the way the product works · guessed 0</span>
+  </div>
+</div>
+</body>
+</html>

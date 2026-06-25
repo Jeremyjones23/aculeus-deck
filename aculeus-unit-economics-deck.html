@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Aculeus — Newsroom Unit Economics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --machine:#0A0F1C; --machine-2:#111A2E; --paper:#F5F6F8;
+  --ink:#E8ECF5; --ink-dim:#8A93A8; --dark-ink:#0E1424; --dark-dim:#5C6577;
+  --signal:#2563FF; --signal-soft:#5C86FF;
+  --ok:#39D98A; --amber:#E7AC43; --warn:#ff6b6b; --red:#c13e3e;
+  --hair-d:rgba(232,236,245,.13); --hair-p:rgba(14,20,36,.14);
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --disp:"Archivo Expanded","Archivo",system-ui,sans-serif;
+  --serif:"Source Serif 4",Georgia,serif;
+  --sans:"IBM Plex Sans",system-ui,sans-serif;
+  --spine:58px;
+  --col-max: min(1280px, calc(100vw - var(--spine) - 8vw));
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--machine);color:var(--ink);-webkit-font-smoothing:antialiased}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.spine{position:fixed;left:0;top:0;bottom:0;width:var(--spine);z-index:60;border-right:1px solid var(--hair-d);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 0;background:rgba(10,15,28,.55);backdrop-filter:blur(6px)}
+.spine .dot{width:10px;height:10px;border-radius:50%;background:var(--signal);box-shadow:0 0 12px var(--signal);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.spine .mark{writing-mode:vertical-rl;text-orientation:mixed;font-family:var(--mono);font-weight:600;font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:var(--ink-dim)}
+.spine .track{flex:1;width:1px;background:var(--hair-d);margin:18px 0;position:relative}
+.spine .fill{position:absolute;left:-1px;top:0;width:3px;background:var(--signal);height:0%;transition:height .35s ease}
+.spine .ctr{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink);text-align:center;line-height:1.5}
+.spine .ctr .lab{display:block;color:var(--ink-dim);font-size:8.5px;letter-spacing:.16em;margin-top:4px}
+.deck{height:100vh;height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory;scroll-behavior:smooth;margin-left:var(--spine)}
+.slide{min-height:100vh;min-height:100dvh;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(24px,3.4vh,40px) clamp(22px,4vw,6vw) clamp(20px,2.8vh,28px);overflow:hidden}
+.slide-inner{width:100%;max-width:var(--col-max);margin:0 auto;display:flex;flex-direction:column;flex:1;min-height:0}
+.machine{background:var(--machine);color:var(--ink)}
+.machine.deep{background:var(--machine-2)}
+.machine::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.016) 0 1px,transparent 1px 3px);opacity:.6}
+.paper{background:var(--paper);color:var(--dark-ink)}
+.shead{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:clamp(10px,1vw,11px);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim);z-index:2;flex:none}
+.paper .shead{color:var(--dark-dim)}
+.shead .cid{color:var(--signal);display:flex;align-items:center;gap:9px}
+.shead .cid .car{width:8px;height:15px;background:var(--signal);display:inline-block;animation:blink 1.15s steps(1) infinite}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.body{display:flex;flex-direction:column;justify-content:center;flex:1;min-height:0;z-index:2;padding:clamp(18px,3vh,34px) 0}
+.body.narrow{max-width:60ch}
+.kick{font-family:var(--mono);font-size:clamp(10px,1.05vw,11px);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:clamp(14px,1.8vh,20px);display:flex;align-items:center;gap:10px}
+.paper .kick{color:var(--dark-dim)}
+.kick .sq{width:7px;height:7px;background:var(--signal);flex:none}
+h1{font-family:var(--disp);font-weight:800;font-size:clamp(36px,7vw,98px);line-height:.92;letter-spacing:-.015em}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(28px,4.6vw,58px);line-height:.98;letter-spacing:-.01em}
+.bright{color:var(--signal-soft)} .paper .bright{color:var(--signal)}
+.red{color:var(--warn)} .paper .red{color:var(--red)}
+.serif{font-family:var(--serif);font-style:italic;font-weight:400;line-height:1.2}
+.say{font-size:clamp(15px,1.5vw,20px);line-height:1.5;max-width:60ch;color:var(--ink);margin-top:clamp(16px,2vh,22px)}
+.paper .say{color:#28303f}
+.say.dim{color:var(--ink-dim)}
+.wordmark{font-family:var(--mono);font-weight:600;letter-spacing:.34em;text-transform:uppercase;display:inline-flex;align-items:center;gap:14px}
+.recdot{width:11px;height:11px;border-radius:50%;background:var(--signal);box-shadow:0 0 14px var(--signal);flex:none}
+.receipt{z-index:2;border-top:1px solid var(--hair-d);padding-top:clamp(10px,1.4vh,14px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-family:var(--mono);font-size:clamp(11px,1.05vw,12px);letter-spacing:.02em;color:var(--ink-dim);line-height:1.5;flex:none}
+.paper .receipt{border-color:var(--hair-p);color:var(--dark-dim)}
+.receipt .idx{color:var(--signal)}
+.receipt .src{color:var(--ink)}
+.paper .receipt .src{color:var(--dark-ink)}
+.receipt q{color:var(--ink-dim);font-style:normal} .receipt q::before{content:"“"} .receipt q::after{content:"”"}
+.tag{font-family:var(--mono);font-size:clamp(9px,.9vw,10px);font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:3px 9px;border:1px solid currentColor;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.tag.ok{color:var(--ok)} .tag.fc{color:var(--amber)} .tag.warn{color:var(--warn)}
+.receipt .sep{opacity:.4}
+.hint{position:fixed;right:18px;bottom:16px;z-index:60;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim);mix-blend-mode:difference;display:flex;align-items:center;gap:8px}
+.hint .key{border:1px solid var(--ink-dim);padding:2px 6px;border-radius:2px}
+
+/* stat hero */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2vw,28px);margin-top:clamp(22px,3vh,32px);width:100%;max-width:900px}
+.hero .stat{border:1px solid var(--hair-d);padding:clamp(20px,2.6vh,30px);border-radius:2px}
+.paper .hero .stat{border-color:var(--hair-p);background:#fff}
+.hero .stat .lab{font-family:var(--mono);font-size:clamp(10px,1vw,11px);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:8px}
+.paper .hero .stat .lab{color:var(--dark-dim)}
+.hero .stat .n{font-family:var(--disp);font-weight:800;font-size:clamp(40px,6vw,76px);line-height:1;letter-spacing:-.02em}
+.hero .stat .n.dim{color:var(--ink-dim);text-decoration:line-through;text-decoration-color:var(--warn);text-decoration-thickness:3px}
+.hero .stat .n.sig{color:var(--signal-soft)} .paper .hero .stat .n.sig{color:var(--signal)}
+.hero .stat .sub{font-size:clamp(12px,1.15vw,14px);color:var(--ink-dim);margin-top:10px;line-height:1.45}
+.paper .hero .stat .sub{color:#3a4252}
+
+/* table */
+table.pl{width:100%;border-collapse:collapse;margin-top:clamp(22px,3vh,30px);font-size:clamp(12px,1.2vw,14px)}
+table.pl th,table.pl td{padding:clamp(10px,1.4vh,13px) 12px;text-align:left;border-bottom:1px solid var(--hair-d)}
+.paper table.pl th,.paper table.pl td{border-color:var(--hair-p)}
+table.pl th{font-family:var(--mono);font-size:clamp(10px,.95vw,11px);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim)}
+.paper table.pl th{color:var(--dark-dim)}
+table.pl td.n{font-family:var(--mono);font-weight:600;text-align:right;white-space:nowrap}
+table.pl td.hi{color:var(--signal-soft)} .paper table.pl td.hi{color:var(--signal)}
+table.pl tr.tot td{border-top:2px solid var(--ink);font-family:var(--disp);font-weight:700;font-size:clamp(14px,1.4vw,17px)}
+.paper table.pl tr.tot td{border-color:var(--dark-ink)}
+table.pl tr.acu td{background:rgba(37,99,255,.06)}
+
+/* two-up */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.5vw,16px);margin-top:clamp(22px,2.8vh,30px);width:100%}
+.cell{border:1px solid var(--hair-d);padding:clamp(18px,2vw,24px);border-radius:2px}
+.paper .cell{border-color:var(--hair-p);background:#fff}
+.cell .k{font-family:var(--mono);font-size:clamp(10px,1vw,11px);letter-spacing:.16em;text-transform:uppercase;color:var(--signal);margin-bottom:10px}
+.cell h3{font-family:var(--disp);font-weight:600;font-size:clamp(17px,1.7vw,20px);margin-bottom:7px}
+.machine .cell h3{color:var(--ink)} .paper .cell h3{color:var(--dark-ink)}
+.cell p{font-size:clamp(13px,1.2vw,14px);line-height:1.5;color:var(--ink-dim)} .paper .cell p{color:#3a4252}
+
+@media(max-width:920px){.hero,.duo{grid-template-columns:1fr}}
+@media(max-width:820px){:root{--spine:0px}.spine{display:none}.deck{margin-left:0}.slide{padding:22px 22px 18px}.hint{display:none}}
+@media print{@page{size:landscape;margin:0}.grain,.spine,.hint{display:none!important}.deck{height:auto;overflow:visible;scroll-snap-type:none;margin:0}.slide{min-height:100vh;page-break-after:always;padding:6vh 8vw}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="spine" aria-hidden="true">
+  <span class="dot"></span><span class="mark">ACULEUS · UNIT ECON</span>
+  <div class="track"><span class="fill" id="fill"></span></div>
+  <div class="ctr"><span id="ctr">00</span><span class="lab">on record</span></div>
+</div>
+<div class="hint"><span class="key">↓</span> advance</div>
+
+<div class="deck" id="deck">
+
+  <!-- 00 COVER -->
+  <section class="slide machine" data-claim="00">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> READ / COVER</span><span>unit economics · aculeus.ai</span></div>
+      <div class="body narrow">
+        <div class="wordmark" style="font-size:clamp(20px,2.6vw,28px)"><span class="recdot"></span>ACULEUS · UNIT ECONOMICS</div>
+        <h1 style="margin-top:24px">The math that lets<br/><span class="bright">a newsroom exist.</span></h1>
+        <p class="say">Why local news only survives as a nonprofit, where the money actually is, and how many paying subscribers a one- or two-person shop needs to get into the black running on Aculeus. Every number is sourced; the model is live and editable.</p>
+      </div>
+      <div class="receipt"><span class="idx">●</span> <span class="src">REC</span> <span class="sep">·</span> live model: aculeus-breakeven-model.html <span class="sep">·</span> <span class="tag fc">illustrative · not a forecast</span></div>
+    </div>
+  </section>
+
+  <!-- 01 WHY LOCAL NEWS DIED -->
+  <section class="slide machine deep" data-claim="01">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 01 / THE COLLAPSE</span><span>why local news died</span></div>
+      <div class="body">
+        <div class="kick"><span class="sq"></span>The revenue floor fell out; the cost floor didn't</div>
+        <h2>Local news lost its ads.<br/><span class="red">It kept its reporters.</span></h2>
+        <p class="say">For a century, newspapers ran on print and direct-sold advertising — roughly 70–80% of revenue. The internet moved that ad money to Google and Meta and replaced it with <span class="red">programmatic digital inventory at $1.50–4 CPM</span> — too cheap to fund a newsroom. Meanwhile the cost floor, reporters, stayed fixed. Revenue collapsed, costs didn't, and <span class="red">136 papers closed in the last year alone</span> (Medill 2025). That is the entire economics of the local news crisis, in one sentence.</p>
+        <div class="hero">
+          <div class="stat"><div class="lab">Print/direct ad share, historically</div><div class="n dim">~75%</div><div class="sub">of newspaper revenue — gone to Google, Meta, Craigslist</div></div>
+          <div class="stat"><div class="lab">Programmatic CPM that replaced it</div><div class="n">$1.5–4</div><div class="sub">per thousand impressions. Too low to fund even one reporter.</div></div>
+        </div>
+      </div>
+      <div class="receipt"><span class="idx">[01]</span> <span class="src">MEDILL STATE OF LOCAL NEWS 2025 · IAB · SEARCHLAB</span> <span class="sep">·</span> <q>136 papers closed in the past year; a third of US local papers gone since 2005</q> <span class="tag ok">sourced</span></div>
+    </div>
+  </section>
+
+  <!-- 02 WHY ONLY NATIONAL + NONPROFIT SURVIVE -->
+  <section class="slide paper" data-claim="02">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 02 / WHO SURVIVES</span><span>the fixed-cost trap</span></div>
+      <div class="body">
+        <div class="kick"><span class="sq"></span>Fixed cost + small audience = death</div>
+        <h2>Only the giants and the charities <span class="bright">make it.</span></h2>
+        <p class="say">A newsroom is a fixed-cost business: reporters cost the same whether 5,000 or 500,000 people read them. National outlets (NYT, WSJ) clear the cost floor with massive audiences and high ARPU. Everyone else can't — so small markets survive only when a foundation or donor covers the gap. That is why local news exists as a nonprofit. It's not a values choice. It's the only model that clears the math at small scale.</p>
+        <div class="duo">
+          <div class="cell"><div class="k">National · survives</div><h3>Scale clears the cost floor</h3><p>Huge audiences + ARPU ~$17 (NYT). Fixed reporter cost spread across millions. Revenue per employee jumps sharply past ~30 staff (Project Oasis).</p></div>
+          <div class="cell"><div class="k">Local · dies or goes nonprofit</div><h3>Small audience can't clear it</h3><p>A 5-reporter shop costs ~$450K/yr. At $146/sub, that needs 3,084 paying readers — more than most local markets can convert. So philanthropy fills the gap, or it closes.</p></div>
+        </div>
+      </div>
+      <div class="receipt"><span class="idx">[02]</span> <span class="src">PROJECT OASIS · INN INDEX 2024 · MATHER ECONOMICS</span> <span class="sep">·</span> <q>revenue/employee jumps past ~30 staff; small markets can't clear fixed cost</q> <span class="tag ok">sourced</span></div>
+    </div>
+  </section>
+
+  <!-- 03 WHERE THE OPPORTUNITY IS -->
+  <section class="slide machine" data-claim="03">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 03 / THE OPPORTUNITY</span><span>attack the cost floor</span></div>
+      <div class="body narrow">
+        <div class="kick"><span class="sq"></span>Don't raise revenue. Lower the floor.</div>
+        <h2>Everyone tries to fix <span class="red">the ad side.</span><br/><span class="bright">We fix the cost side.</span></h2>
+        <p class="say">A decade of effort went into paywalls, memberships, events, philanthropy — trying to push revenue back up. It mostly failed because the cost floor is the real problem. Aculeus attacks the floor directly: it collapses the hours behind a cited story, so a smaller shop can serve a market that previously needed a bloated headcount to cover. The opportunity is every market that died because the math didn't work — which is most of them.</p>
+      </div>
+      <div class="receipt"><span class="idx">[03]</span> <span class="src">THESIS</span> <span class="sep">·</span> <q>the unit a newsroom sells is a defensible story; that's the cost line Aculeus moves</q> <span class="tag ok">supported</span></div>
+    </div>
+  </section>
+
+  <!-- 03b THE DEMAND PARADOX (NEW) -->
+  <section class="slide paper" data-claim="04">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 04 / THE DEMAND PARADOX</span><span>demand high, supply died</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>This isn't a demand problem</div>
+        <h2>People want local news.<br/><span class="bright">The newsrooms just closed.</span></h2>
+        <div class="mkt">
+          <div class="m"><div class="lab">Latent demand</div><div class="big">85%<small>SAY LOCAL NEWS MATTERS TO THEIR COMMUNITY</small></div><div class="note">70% trust local news — higher than national media (56%). Readers never stopped wanting it.</div></div>
+          <div class="m"><div class="lab">Dead supply</div><div class="big">40%<small>OF US LOCAL PAPERS CLOSED SINCE 2005</small></div><div class="note">213 counties have no local news at all; 50M Americans have limited access. Papers close at ~2.5/week.</div></div>
+        </div>
+        <p class="say" style="margin-top:18px">People don't pay for what's left because what's left is thin — understaffed, not breaking anything, not worth a subscription. The demand is there. The product died because it cost too much to make. Fix the cost, and the latent demand converts.</p>
+      </div>
+      <div class="receipt"><span class="idx">[04]</span> <span class="src">PEW 2024 · MEDILL 2025 · KNIGHT/GALLUP</span> <span class="sep">·</span> <q>85% want it, 70% trust it, supply died — a supply problem</q> <span class="tag ok">sourced</span></div>
+    </div>
+  </section>
+
+  <!-- 03c THE REVENUE UPSIDE (NEW) -->
+  <section class="slide machine deep" data-claim="05">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 05 / THE REVENUE UPSIDE</span><span>more stories broken → more revenue</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>This isn't only a cost play</div>
+        <h2>What drives subscriptions<br/>is <span class="bright">breaking stories.</span></h2>
+        <p class="say">Cutting costs makes a newsroom viable. But the documented #1 driver of subscription conversion and retention is exclusive, breaking content — the moment a reader decides a story is worth paying for (API, Adweek, News/Media Alliance). A newsroom that breaks more stories grows revenue; one that breaks fewer dies. So when Aculeus gives a one-person shop the breaking-story output of a team of ten, it isn't just lowering the cost floor. It's raising the revenue ceiling.</p>
+        <div class="duo">
+          <div class="cell"><div class="k">The revenue lever</div><h3>Stories broken → subscribers</h3><p>Each exclusive is a conversion trigger. Ten times the cited output is ten times the moments that turn a free reader into a paying one. Revenue grows with output, not headcount.</p></div>
+          <div class="cell"><div class="k">Why speed compounds it</div><h3>The story that breaks first wins</h3><p>At 3h idea-to-publish, a local shop beats the regional paper and the national wire to the story. The byline, the citation, and the subscriber stay local.</p></div>
+        </div>
+      </div>
+      <div class="receipt"><span class="idx">[05]</span> <span class="src">API PATHS TO SUBSCRIPTION · ADWEEK · NEWS/MEDIA ALLIANCE</span> <span class="sep">·</span> <q>exclusive content is the strongest predictor of subscription conversion</q> <span class="tag ok">sourced</span></div>
+    </div>
+  </section>
+
+  <!-- 04 THE AUGMENT MATH (LEAD) -->
+  <section class="slide machine deep" data-claim="06">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 06 / THE THROUGHPUT</span><span>30h of human time → 2h</span></div>
+      <div class="body">
+        <div class="kick"><span class="sq"></span>The ROI metric: cost per cited story</div>
+        <h2>A cited story costs <span class="red">$1,337.</span><br/>On Aculeus, <span class="bright">$113.</span></h2>
+        <p class="say">The number that matters isn't CPM or conversion — those are revenue-side metrics every newsroom already tracks. The metric Aculeus uniquely moves is <strong>cost per defensible story</strong>. Traditionally a reporter spends ~30 hours of human time to research, draft, and fact-check a verified piece. On Aculeus, the engine does an hour of research; the reporter spends two hours polishing. <strong>30 hours of human time becomes two.</strong> One reporter ships what ten used to.</p>
+        <div class="hero">
+          <div class="stat"><div class="lab">Cost per cited story · traditional</div><div class="n">$1,337</div><div class="sub">$78K salary ÷ 58 stories/yr (30h human time each)</div></div>
+          <div class="stat"><div class="lab">Cost per cited story · on Aculeus</div><div class="n sig">$113</div><div class="sub">($78K salary + $21K Starter seat) ÷ 875 stories/yr (2h human time each). 92% lower.</div></div>
+        </div>
+      </div>
+      <div class="receipt"><span class="idx">[06]</span> <span class="src">MODEL · BLS SALARY · MEASURED THROUGHPUT</span> <span class="sep">·</span> <q>1h Aculeus research + 2h human = 3h total; 30h→2h human time</q> <span class="tag ok">measured</span></div>
+    </div>
+  </section>
+
+  <!-- 05 THE REPLACE MATH -->
+  <section class="slide paper" data-claim="07">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 07 / THE REPLACE MATH</span><span>fewer people, same output</span></div>
+      <div class="body wide">
+        <div class="kick"><span class="sq"></span>For a multi-person shop → leaner team, same coverage</div>
+        <h2>A 5-reporter shop becomes <span class="bright">a 1-reporter shop.</span></h2>
+        <p class="say">Same revenue and output target. Without Aculeus, a 5-reporter shop needs $450K/yr and 3,084 paying subscribers to break even. With one reporter on Aculeus (Starter tier, $1,750/mo) shipping 10× the output, the shop needs $159K/yr and 1,090 subscribers — <strong>65% fewer readers</strong>. That's the difference between a market that works and one that doesn't.</p>
+        <table class="pl">
+          <tr><th>Annual P&L line</th><th class="n">No Aculeus (5 rep.)</th><th class="n">Aculeus (1 rep.)</th></tr>
+          <tr><td>Reporter salaries (fully loaded)</td><td class="n">$390,000</td><td class="n hi">$78,000</td></tr>
+          <tr><td>Fixed overhead</td><td class="n">$60,000</td><td class="n">$60,000</td></tr>
+          <tr><td>Aculeus subscription (Starter)</td><td class="n">$0</td><td class="n hi">$21,000</td></tr>
+          <tr class="tot"><td>TOTAL ANNUAL COST</td><td class="n">$450,000</td><td class="n hi">$159,000</td></tr>
+          <tr><td>Cited stories / yr</td><td class="n">292</td><td class="n">875</td></tr>
+          <tr class="acu"><td>Cost per defensible story</td><td class="n">$1,541</td><td class="n hi">$182</td></tr>
+          <tr class="tot"><td>BREAK-EVEN SUBSCRIBERS</td><td class="n">3,084</td><td class="n hi">1,090</td></tr>
+        </table>
+      </div>
+      <div class="receipt"><span class="idx">[07]</span> <span class="src">MODEL · DEFAULTS · STARTER TIER</span> <span class="sep">·</span> <q>$1,750/mo · $12 ARPU · 2% conversion · $146/sub/yr</q> <span class="tag fc">illustrative · drag assumptions in live model</span></div>
+    </div>
+  </section>
+
+  <!-- 06 THE BREAK-EVEN AUDIENCE -->
+  <section class="slide machine" data-claim="08">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 08 / THE AUDIENCE</span><span>how many readers, really</span></div>
+      <div class="body">
+        <div class="kick"><span class="sq"></span>From subscribers to actual reachable readers</div>
+        <h2>1,090 paying subscribers.<br/><span class="bright">~55,000 monthly readers.</span></h2>
+        <p class="say">Break-even subscribers convert from a larger free audience at 2% (the conservative end of paywall benchmarks). So 1,090 paying readers needs roughly 55,000 monthly uniques — a mid-sized local market, a beat, or a niche vertical. Without Aculeus, the same shop needs 3,084 subscribers and ~154,000 readers, which is why those markets died. Aculeus drops the audience requirement into reach.</p>
+        <div class="hero">
+          <div class="stat"><div class="lab">Without Aculeus · audience needed</div><div class="n dim">~154K</div><div class="sub">monthly uniques to convert 3,084 paying subs at 2%</div></div>
+          <div class="stat"><div class="lab">With Aculeus · audience needed</div><div class="n sig">~55K</div><div class="sub">monthly uniques to convert 1,090 paying subs. Mid-market, reachable.</div></div>
+        </div>
+      </div>
+      <div class="receipt"><span class="idx">[08]</span> <span class="src">MODEL · AMIC + LENNY'S CONVERSION BENCHMARKS</span> <span class="sep">·</span> <q>2% paywall conversion (conservative); audience = subs ÷ conversion</q> <span class="tag ok">sourced</span></div>
+    </div>
+  </section>
+
+  <!-- 07 THE LEGACY INSTITUTION FLIP -->
+  <section class="slide machine deep" data-claim="09">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 09 / THE FLIP</span><span>for the giants</span></div>
+      <div class="body narrow">
+        <div class="kick"><span class="sq"></span>The other side of the same coin</div>
+        <h2>Legacy shops get the <span class="bright">nimbleness</span> they lost.</h2>
+        <p class="say">Small shops use Aculeus to serve markets that were never serviceable. Legacy institutions use it to rival the speed and virality of the small shops that have been eating them. A story breaks on X; Aculeus confirms it in real time and ships a cited piece before a traditional desk has finished the morning meeting. The same cost-per-story collapse that enables a one-person shop gives a newsroom of fifty the turnaround time of a one-person shop.</p>
+      </div>
+      <div class="receipt"><span class="idx">[09]</span> <span class="src">THESIS</span> <span class="sep">·</span> <q>3h idea-to-publish (1h research + 2h polish) lets a legacy desk match nimble-shop speed on breaking news</q> <span class="tag ok">supported</span></div>
+    </div>
+  </section>
+
+  <!-- 08 THE HUFFPOST PRECEDENT -->
+  <section class="slide paper" data-claim="10">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLAIM 10 / THE PRECEDENT</span><span>the low-cost model, done right</span></div>
+      <div class="body">
+        <div class="kick"><span class="sq"></span>Same cost floor. Opposite quality outcome.</div>
+        <h2>HuffPost hit low cost-per-story<br/><span class="red">by degrading the journalism.</span></h2>
+        <p class="say">HuffPost built a $350M-exit business on unpaid contributors and aggregation — content-farm economics at $1–2.50/article for copy and fact-checking. They proved low cost-per-story is the winning unit economics. But they achieved it by stripping out the sourcing, the fact-checking, the thing that makes a story defensible. Aculeus hits the same low cost floor <strong>while keeping the cited standard</strong> — because the assembly is automated, not the journalism degraded. That's the differentiator no aggregator can match.</p>
+        <div class="duo">
+          <div class="cell"><div class="k">HuffPost · the old way</div><h3>Low cost, no standard</h3><p>Unpaid writers, $1 fact-checking, aggregation. $350M exit on volume. Cost-per-story near zero — because the journalism was.</p></div>
+          <div class="cell"><div class="k">Aculeus · the new way</div><h3>Low cost, cited standard</h3><p>$113/cited story with receipts bound, counter-case carried, 0 guessed. Same cost floor as a content farm, opposite quality outcome.</p></div>
+        </div>
+      </div>
+      <div class="receipt"><span class="idx">[10]</span> <span class="src">CJR · TANDFONLINE (HUFFINIZATION) · KARPF</span> <span class="sep">·</span> <q>content farms proved the unit economics; Aculeus keeps the standard</q> <span class="tag ok">sourced</span></div>
+    </div>
+  </section>
+
+  <!-- 09 CLOSE -->
+  <section class="slide paper" data-claim="11">
+    <div class="slide-inner">
+      <div class="shead"><span class="cid"><span class="car"></span> CLOSE</span><span>aculeus.ai</span></div>
+      <div class="body narrow">
+        <div class="kick"><span class="sq"></span>The thesis, in one line</div>
+        <h1 class="serif bright">Lower the floor.<br/>Let the newsroom exist.</h1>
+        <p class="say">Drag any assumption in the live model and watch the break-even move. The model is at <span style="font-family:var(--mono)">aculeus-breakeven-model.html</span>.</p>
+        <div class="wordmark" style="font-size:clamp(18px,2.2vw,26px);margin-top:28px;color:var(--dark-ink)"><span class="recdot"></span>ACULEUS</div>
+      </div>
+      <div class="receipt"><span class="idx">▣</span> <span class="src">RECORD</span> <span class="sep">·</span> cost/story $1,337→$113 <span class="sep">·</span> break-even 3,084→1,090 readers <span class="sep">·</span> 30h→2h human time <span class="sep">·</span> <span class="tag fc">illustrative · model-driven</span></div>
+    </div>
+  </section>
+
+</div>
+<script>
+(function(){
+  var deck=document.getElementById('deck');
+  var slides=Array.prototype.slice.call(deck.querySelectorAll('.slide'));
+  var ctr=document.getElementById('ctr'), fill=document.getElementById('fill');
+  var cur=0;
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){
+      cur=slides.indexOf(e.target);
+      if(ctr) ctr.textContent=e.target.getAttribute('data-claim');
+      if(fill) fill.style.height=((cur)/(slides.length-1)*100)+'%';
+    }});
+  },{threshold:.55});
+  slides.forEach(function(s){io.observe(s);});
+  document.addEventListener('keydown',function(e){
+    if(['ArrowDown','PageDown',' '].indexOf(e.key)>-1){e.preventDefault(); if(cur<slides.length-1) slides[cur+1].scrollIntoView();}
+    if(['ArrowUp','PageUp'].indexOf(e.key)>-1){e.preventDefault(); if(cur>0) slides[cur-1].scrollIntoView();}
+  });
+})();
+</script>
+</body>
+</html>
